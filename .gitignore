@@ -1,0 +1,21 @@
+# big lab files, never commit these
+*.iso
+*.ova
+*.vdi
+*.vmdk
+*.vhd
+*.vhdx
+*.7z
+*.zip
+
+# secrets / creds
+.env
+*.pem
+*.key
+*credentials*
+*password*
+
+# splunk local data + os junk
+splunk-data/
+Thumbs.db
+.DS_Store
