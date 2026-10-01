@@ -1,0 +1,25 @@
+{
+  "name": "Wenger Motors SOC - detection coverage",
+  "versions": { "attack": "15", "navigator": "4.9.1", "layer": "4.5" },
+  "domain": "enterprise-attack",
+  "description": "ATT&CK techniques currently detected by the Wenger Motors SIEM lab. One technique at Phase 0; grows every phase. Import at https://mitre-attack.github.io/attack-navigator/",
+  "techniques": [
+    {
+      "techniqueID": "T1059.001",
+      "score": 1,
+      "comment": "Encoded PowerShell command execution - detections/sigma/powershell_encoded_command.yml",
+      "enabled": true
+    }
+  ],
+  "gradient": {
+    "colors": ["#ffffff", "#0b6bff"],
+    "minValue": 0,
+    "maxValue": 1
+  },
+  "legendItems": [
+    { "label": "detected", "color": "#0b6bff" }
+  ],
+  "hideDisabled": false,
+  "showTacticRowBackground": true,
+  "tacticRowBackground": "#dddddd"
+}

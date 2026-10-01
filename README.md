@@ -1,43 +1,75 @@
 # Wenger Motors SOC Lab
 
-A small Windows domain I built to attack, watch in Splunk, and write detection rules for. Everything runs locally in VirtualBox, no cloud, no cost.
+![detections-ci](https://github.com/zachwenger/splunk-ad-lab-priv/actions/workflows/detections-ci.yml/badge.svg)
 
-**Status: work in progress.** Phase 1 is the build + first 5 detection rules. This README gets filled in as each piece ships.
+A Windows Active Directory environment I built to attack, watch in Splunk, and write detections for — run as **detection-as-code**. Every detection is a version-controlled Sigma rule that a CI pipeline lints, validates, and compiles to Splunk SPL automatically. Everything runs locally in VirtualBox. No cloud, no cost.
+
+> **Status: Phase 0 complete** — detection-as-code pipeline is live and green. Lab build is next. This README fills in as each phase ships.
 
 ---
 
-## The story
+## The scenario
 
-Wenger Motors is a made-up connected-car company in San Diego. A made-up threat actor called DarkAxle wants its firmware. I play the blue team. Every attack I run and every rule I write ties back to that one scenario, so the whole repo reads like one incident instead of a pile of random labs.
+**Wenger Motors** is a fictional connected-car company in San Diego. Its crown jewel is autonomous-driving firmware. A fictional nation-state crew called **DarkAxle** wants it. I play the blue team: I run DarkAxle's playbook against the lab, catch each move in Splunk, and ship a detection for it. The whole repo reads like one defended intrusion, not a pile of unrelated labs.
 
-## Phase 1 plan
+## What makes this different
 
-| Piece | What | Status |
+Most AD + Splunk home labs stop at "I installed the tools and ran a brute force." This one is built like a junior detection engineer actually did the job:
+
+1. **Detection-as-code** — Sigma rules are the source of truth. A [CI pipeline](.github/workflows/detections-ci.yml) lints every rule, checks it against a [required-fields schema](detections/schema.json), and compiles it to Splunk SPL on every push. A broken rule turns the build red.
+2. **Evidence for every detection** — each one ships the full chain: the attack run → the raw log → the rule → the alert screenshot → the analyst disposition. No claims without proof. *(lands Phase 2)*
+3. **Reproducible attacks** — Atomic Red Team, each tied to a MITRE ATT&CK technique ID. *(Phase 2)*
+4. **Coverage map** — a [MITRE ATT&CK Navigator layer](coverage/navigator-layer.json) showing exactly what's detected and what isn't.
+5. **Identity-first / Zero Trust** — detections lead with credential and identity attacks, mapped to NIST 800-207, with NIST 800-61 incident-response playbooks. *(Phase 2+)*
+6. **Reads like incident reports**, not a tutorial.
+
+## How the pipeline works
+
+```
+detections/sigma/*.yml   ──►   sigma check (lint)
+   (source of truth)      ──►   validate_rules.py (required fields + MITRE tag)
+                          ──►   sigma convert -t splunk -p sysmon
+                          ──►   detections/splunk/*.spl   (ready to paste into Splunk)
+```
+
+Run it yourself:
+```bash
+pip install -r requirements.txt
+sigma plugin install splunk && sigma plugin install sysmon
+python scripts/validate_rules.py
+sigma convert -t splunk -p sysmon detections/sigma/powershell_encoded_command.yml
+```
+
+## Lab architecture (runs on 16 GB RAM)
+
+| VM | OS | Role |
 |---|---|---|
-| Domain Controller | Windows Server 2022 (eval), Active Directory, Wenger Motors users | not started |
-| Client | Windows machine joined to the domain, Sysmon installed | not started |
-| SIEM | Splunk, fed by the Universal Forwarder | not started |
-| Attacker | Kali, only powered on for the attack runs | not started |
-| Detections | 5 Sigma rules + the Splunk SPL version of each, mapped to MITRE ATT&CK | not started |
-| Writeup | What I attacked, what showed up in the logs, what I wrote to catch it | not started |
+| `WM-DC01` | Windows Server 2022 | Domain Controller, AD DS, DNS |
+| `WM-WS01` | Windows 10/11 | Domain-joined workstation (victim) |
+| `WM-SIEM` | Ubuntu Server | Splunk Enterprise |
+| `WM-KALI` | Kali Linux | Attacker (only on during network attacks) |
 
-## Repo layout
+Isolated internal network, static IPs, nothing exposed to the internet. Full design in [`architecture/`](architecture/). *(lands Phase 1)*
+
+## Repo map
 
 ```
-architecture/        lab network + identity model
-detections/sigma/    vendor-neutral rules
-detections/splunk/   the same rules as SPL searches
-attacks/             what I ran, and the evidence it left behind
-incident-response/   NIST 800-61 style playbooks
-writeups/            the readable stuff
+detections/sigma/     Sigma rules — the source of truth
+detections/splunk/    compiled SPL (generated from Sigma)
+detections/schema.json  required fields every rule must have
+scripts/              the detection-as-code tooling
+evidence/             the 5-part proof chain per detection (Phase 2)
+attacks/              what DarkAxle ran, MITRE-mapped (Phase 2)
+incident-response/    NIST 800-61 playbooks (Phase 2+)
+coverage/             MITRE ATT&CK Navigator layer
+architecture/         lab topology + identity model (Phase 1)
+writeups/             the readable incident-report posts (Phase 4)
 ```
 
-## Lab specs
+## Toolchain
 
-- Host: 16 GB RAM, VirtualBox
-- Everything on an isolated host-only / internal network, nothing exposed to the internet
-- Kali stays off until an attack run (RAM is tight)
+Sigma + `sigma-cli`/pySigma · Splunk Enterprise · Sysmon · Atomic Red Team · MITRE ATT&CK (+ Navigator) · NIST 800-61 / 800-207 · GitHub Actions · VirtualBox
 
-## Later phases
+---
 
-Identity-focused attacks (Kerberoasting, password spray, MFA fatigue), more rules (target 20+), and IR playbooks. Not touching these until Phase 1 is done.
+*Built by [Zach Wenger](https://github.com/zachwenger) — SOC / detection-engineering portfolio. CompTIA Security+ (SY0-701).*

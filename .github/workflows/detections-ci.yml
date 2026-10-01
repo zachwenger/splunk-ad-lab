@@ -1,0 +1,55 @@
+name: detections-ci
+
+# Treat detections like code: every push/PR gets linted, validated, and
+# compiled from Sigma to Splunk SPL. A broken rule turns this build red.
+on:
+  push:
+    paths:
+      - 'detections/**'
+      - 'scripts/**'
+      - 'requirements.txt'
+      - '.github/workflows/detections-ci.yml'
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  validate-and-convert:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install detection-as-code toolchain
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          sigma plugin install splunk
+          sigma plugin install sysmon
+
+      - name: Lint Sigma rules (sigma check)
+        run: sigma check detections/sigma/
+
+      - name: Validate required fields (custom schema)
+        run: python scripts/validate_rules.py
+
+      - name: Convert Sigma -> Splunk SPL
+        run: |
+          mkdir -p build/splunk
+          for f in detections/sigma/*.yml; do
+            name=$(basename "$f" .yml)
+            echo "converting $name"
+            sigma convert -t splunk -p sysmon "$f" > "build/splunk/${name}.spl"
+          done
+          echo "---- generated SPL ----"
+          cat build/splunk/*.spl
+
+      - name: Upload compiled SPL
+        uses: actions/upload-artifact@v4
+        with:
+          name: splunk-detections
+          path: build/splunk/*.spl

@@ -1,0 +1,4 @@
+# Detection-as-code toolchain. Pinned so CI and local builds match.
+sigma-cli>=1.0.0
+jsonschema>=4.0.0
+pyyaml>=6.0
