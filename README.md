@@ -4,7 +4,7 @@
 
 A Windows Active Directory environment I built to attack, watch in Splunk, and write detections for — run as **detection-as-code**. Every detection is a version-controlled Sigma rule that a CI pipeline lints, validates, and compiles to Splunk SPL automatically. Everything runs locally in VirtualBox. No cloud, no cost.
 
-> **Status: Phase 0 complete** — detection-as-code pipeline is live and green. Lab build is next. This README fills in as each phase ships.
+> **Status: Phase 1 in progress** — detection-as-code pipeline is live and green (Phase 0). The lab VMs are being built from code now. Follow along in the [build log](docs/build-log.md). This README fills in as each phase ships.
 
 ---
 
@@ -49,7 +49,7 @@ sigma convert -t splunk -p sysmon detections/sigma/powershell_encoded_command.ym
 | `WM-SIEM` | Ubuntu Server | Splunk Enterprise |
 | `WM-KALI` | Kali Linux | Attacker (only on during network attacks) |
 
-Isolated internal network, static IPs, nothing exposed to the internet. Full design in [`architecture/`](architecture/). *(lands Phase 1)*
+Isolated internal network (`WengerLAN`, 10.10.10.0/24), static IPs, nothing exposed to the internet. Every VM is created by a script ([`New-WengerLab.ps1`](scripts/lab/New-WengerLab.ps1)), not by hand, and an air-gap switch ([`Set-LabInternet.ps1`](scripts/lab/Set-LabInternet.ps1)) cuts all internet access before attacks run. Full design: [`architecture/network-design.md`](architecture/network-design.md).
 
 ## Repo map
 
@@ -57,12 +57,13 @@ Isolated internal network, static IPs, nothing exposed to the internet. Full des
 detections/sigma/     Sigma rules — the source of truth
 detections/splunk/    compiled SPL (generated from Sigma)
 detections/schema.json  required fields every rule must have
-scripts/              the detection-as-code tooling
+scripts/              detection-as-code tooling + lab/ (VM build + air-gap switch)
 evidence/             the 5-part proof chain per detection (Phase 2)
 attacks/              what DarkAxle ran, MITRE-mapped (Phase 2)
 incident-response/    NIST 800-61 playbooks (Phase 2+)
 coverage/             MITRE ATT&CK Navigator layer
 architecture/         lab topology + identity model (Phase 1)
+docs/                 build log + interview notes
 writeups/             the readable incident-report posts (Phase 4)
 ```
 
