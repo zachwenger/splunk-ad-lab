@@ -30,3 +30,24 @@ A running journal of how this lab got built: what I did, why, what broke, and ho
 - **Disk placement.** VMs live on `D:\VMs\WengerMotors`. `C:` only had 16 GB free, and a full host disk mid-install can corrupt a VM.
 
 **Design doc:** [`architecture/network-design.md`](../architecture/network-design.md)
+
+### Troubleshooting — VMs crawling because Hyper-V owned the CPU (2026-10-07)
+
+**Symptom:** the Ubuntu installer on `WM-SIEM` hung at "Loading essential drivers" for 3+ minutes, then dumped kernel call traces (CPU-stall warnings).
+
+**Diagnosis:** read the VM's `VBox.log`:
+```
+HM: HMR3Init: Attempting fall back to NEM: AMD-V is not available
+```
+Windows' **Virtual Machine Platform** feature had the Windows hypervisor running, which takes exclusive control of the CPU's virtualization extensions (AMD-V). VirtualBox was forced into its slow fallback mode (NEM, running through the Hyper-V API). `Win32_ComputerSystem.HypervisorPresent` was `True` and virtualization-based security was running.
+
+**Fix:** turned off Virtual Machine Platform, ran `bcdedit /set hypervisorlaunchtype off`, rebooted.
+
+**Verified:**
+```
+HM: HMR3Init: AMD-V w/ nested paging
+HM: Using AMD-V implementation 2.0
+```
+`HypervisorPresent` = `False`. VMs now get full hardware virtualization.
+
+**Tradeoff, noted on purpose:** this disables Windows' virtualization-based security layer on the host (and WSL2/Docker/Sandbox, which I don't use). Reversible with `bcdedit /set hypervisorlaunchtype auto`. Acceptable for a dedicated lab host.

@@ -26,3 +26,15 @@ One card per thing I built. Each card is how I'd explain it to an interviewer in
 - *Why not bridged networking?* Bridged puts the VMs on my real home network. I'm running attack tools, so they need to be walled off.
 - *How do you reach Splunk then?* A NAT port forward bound to `127.0.0.1`, so only my own PC can reach it, never another device on my Wi-Fi.
 - *Why 10.10.10.0/24 with no gateway?* There's nothing to route to. The lab only needs to talk to itself.
+
+---
+
+## Troubleshooting: VMs crawling (Phase 1)
+
+**Say it:** "My first VM install hung. Instead of guessing, I read the VirtualBox log. It said AMD-V wasn't available and it was falling back to a slow mode. Windows' Virtual Machine Platform had the hypervisor running, which grabs the CPU's virtualization extensions for itself. I turned that off, confirmed in the log that VirtualBox was using AMD-V with nested paging, and the VMs ran at full speed."
+
+**Why it matters:** it's the troubleshooting loop a SOC uses every day. Symptom → read the logs → find the root cause → fix → verify.
+
+**Expect:**
+- *What's the tradeoff?* Turning off the Windows hypervisor also turns off virtualization-based security on the host. Fine for a lab machine. On a work laptop I'd keep it on and use Hyper-V for VMs instead.
+- *What's nested paging?* The CPU translates the VM's memory addresses in hardware instead of software. That's a big part of why it's fast.
