@@ -38,3 +38,14 @@ One card per thing I built. Each card is how I'd explain it to an interviewer in
 **Expect:**
 - *What's the tradeoff?* Turning off the Windows hypervisor also turns off virtualization-based security on the host. Fine for a lab machine. On a work laptop I'd keep it on and use Hyper-V for VMs instead.
 - *What's nested paging?* The CPU translates the VM's memory addresses in hardware instead of software. That's a big part of why it's fast.
+
+---
+
+## The SIEM server (Phase 1, Step 2)
+
+**Say it:** "Splunk runs on an Ubuntu Server VM with a static IP on the isolated lab network, the same way a SIEM usually sits on a Linux box in a real SOC. I manage it over SSH, not a console. The first time I connected, I checked the host-key fingerprint against the one the server printed at boot."
+
+**Expect:**
+- *Why a static IP?* Every log forwarder points at it. If it changed, logs would stop flowing and nobody would notice until an investigation came up empty.
+- *Why check the SSH fingerprint?* That's how you know you're talking to the real server and not a man-in-the-middle. Blindly typing "yes" defeats the point.
+- *Why does time matter for a SIEM?* Correlation and timelines depend on timestamps. Bad time sync is a classic reason investigations go wrong.

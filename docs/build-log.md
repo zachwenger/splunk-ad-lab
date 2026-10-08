@@ -51,3 +51,22 @@ HM: Using AMD-V implementation 2.0
 `HypervisorPresent` = `False`. VMs now get full hardware virtualization.
 
 **Tradeoff, noted on purpose:** this disables Windows' virtualization-based security layer on the host (and WSL2/Docker/Sandbox, which I don't use). Reversible with `bcdedit /set hypervisorlaunchtype auto`. Acceptable for a dedicated lab host.
+
+### Step 2 — Ubuntu Server on WM-SIEM (2026-10-07)
+
+**What:** installed Ubuntu Server 26.04 on `WM-SIEM`.
+- `enp0s3` (lab, WengerLAN): **static `10.10.10.30/24`**, no gateway, no DNS. "Autoconfiguration failed" in the installer was expected, because WengerLAN has no DHCP server on purpose.
+- `enp0s8` (NAT): DHCP `10.0.3.15`, build-time internet only.
+- Whole disk, no LVM (the Ubuntu installer's LVM default only uses about half the disk, and Splunk indexes need the room).
+- OpenSSH installed. Managed over SSH from the host (`ssh -p 2222 zachw@127.0.0.1`) instead of the VirtualBox console.
+- Checked the server's ED25519 host-key fingerprint on first SSH connect against the one printed on the VM console at first boot.
+- `apt full-upgrade`, time zone set to `America/Los_Angeles`, ISO ejected, VM snapshot `siem-base`.
+
+**Why static IP:** every forwarder in the lab sends logs to `10.10.10.30:9997`. If that address could change, log collection would silently break.
+
+**Why the time zone matters:** Splunk lines events up by timestamp. A wrong clock or zone means a wrong attack timeline.
+
+![SIEM network config](../evidence/screenshots/P1-02-siem-network.png)
+![IP check over SSH](../evidence/screenshots/P1-02-siem-ip-check.png)
+
+**Snag — PC slept mid-snapshot:** the first snapshot was taken live (VM running), and the host PC went to sleep partway through. `VBox.log` showed `Pausing VM execution, reason 'HostSuspend'`, then `SSM: Giving up: Too many passes!`. That left the VM wedged: VirtualBox's manager reported "Running" while the VM engine was actually suspended, so pause, resume, and snapshot all failed with `VERR_VM_INVALID_VM_STATE`. Fixed by forcing the VM off, booting it to confirm it was healthy (SSH back in 15 s), shutting it down cleanly, and taking the snapshot **while powered off**. Lesson: snapshot lab VMs powered off, and don't let the host sleep while the lab is running.
