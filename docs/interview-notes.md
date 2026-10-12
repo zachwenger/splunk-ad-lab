@@ -27,6 +27,8 @@ One card per thing I built. Each card is how I'd explain it to an interviewer in
 - *How do you reach Splunk then?* A NAT port forward bound to `127.0.0.1`, so only my own PC can reach it, never another device on my Wi-Fi.
 - *Why 10.10.10.0/24 with no gateway?* There's nothing to route to. The lab only needs to talk to itself.
 
+**Cloud / AI link:** this is the on-prem version of a private VPC subnet with tight security groups and no public IPs. It's the same isolation an AI agent's runtime needs, so if it gets tricked into doing something bad, it can't reach anything it shouldn't.
+
 ---
 
 ## Troubleshooting: VMs crawling (Phase 1)
@@ -49,3 +51,17 @@ One card per thing I built. Each card is how I'd explain it to an interviewer in
 - *Why a static IP?* Every log forwarder points at it. If it changed, logs would stop flowing and nobody would notice until an investigation came up empty.
 - *Why check the SSH fingerprint?* That's how you know you're talking to the real server and not a man-in-the-middle. Blindly typing "yes" defeats the point.
 - *Why does time matter for a SIEM?* Correlation and timelines depend on timestamps. Bad time sync is a classic reason investigations go wrong.
+
+**Cloud / AI link:** in AWS this is a private instance you reach through a bastion or SSM instead of an open SSH port. Verifying identity before trusting a connection is the same idea behind locking down what an AI agent is allowed to connect to.
+
+---
+
+## Access model (designed before Splunk went in)
+
+**Say it:** "Before installing Splunk I wrote down every identity in the lab, human and machine, and what each one is allowed to do. One identity per job, least privilege, no interactive logins for service accounts, no secrets in the repo, and everything logged under its own name. I also split data into separate indexes so access can be split the same way."
+
+**Expect:**
+- *Why plan accounts before building?* Retrofitting permissions is how over-privileged accounts happen. Deciding up front keeps it tight.
+- *Why separate indexes?* Retention, performance, and access control. A role can read `sysmon` without reading everything.
+
+**Cloud / AI link:** this is IAM thinking. The planned AI agent gets its own read-only identity scoped to specific indexes, and its tool calls land in an index it can't read or change. An agent is just a non-human identity that can take actions, so it gets the same treatment as any service account. Doc: [`architecture/access-model.md`](../architecture/access-model.md)

@@ -62,10 +62,14 @@ evidence/             the 5-part proof chain per detection (Phase 2)
 attacks/              what DarkAxle ran, MITRE-mapped (Phase 2)
 incident-response/    NIST 800-61 playbooks (Phase 2+)
 coverage/             MITRE ATT&CK Navigator layer
-architecture/         lab topology + identity model (Phase 1)
+architecture/         lab topology, access model (who can do what), identity model
 docs/                 build log + interview notes
 writeups/             the readable incident-report posts (Phase 4)
 ```
+
+## Where it's headed
+
+After the first detections ship, this lab adds a small **AI agent with tools** (for example, read-only Splunk searches). It gets the same treatment as any service account: its own least-privilege identity, scoped tool permissions, no secrets in its prompts, and every tool call logged to Splunk. Then I attack it with prompt injection and tool misuse, and write detections mapped to MITRE ATLAS and the OWASP LLM / agentic Top 10. The permission design for it is already in [`architecture/access-model.md`](architecture/access-model.md).
 
 ## Toolchain
 
