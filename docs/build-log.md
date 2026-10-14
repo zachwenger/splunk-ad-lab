@@ -102,3 +102,20 @@ The two lab indexes, created by the `wm_siem_base` app (see the App column) with
 **Snapshot:** `splunk-installed` (taken powered off). After the reboot, Splunk Web came back on its own in about 100 seconds, which confirms the systemd boot-start works.
 
 **Snag:** the first web login failed. Turned out to be a typo in the admin password at the setup prompt (hidden input), not a broken install. Recovery plan was ready (`user-seed.conf`, Splunk's official way to reset the first admin) but wasn't needed.
+
+### Step 4 — WM-DC01 becomes the domain controller (2026-10-13)
+
+**What:** installed Windows Server 2022 Standard (Desktop Experience), added VirtualBox Guest Additions, then configured and promoted it **from scripts**, run into the VM from the host with `VBoxManage guestcontrol`:
+- [`01-Set-DCNetwork.ps1`](../scripts/lab/dc01/01-Set-DCNetwork.ps1): adapters matched by MAC and renamed `WengerLAN` / `Internet-NAT`, static `10.10.10.10/24`, DNS pointed at itself on both adapters, NAT address kept out of the domain's DNS, Pacific time, hostname `WM-DC01`.
+- [`02-Install-WengerDomain.ps1`](../scripts/lab/dc01/02-Install-WengerDomain.ps1): installed AD DS + DNS and promoted it to the first DC of a new forest, `wengermotors.local` (NetBIOS `WENGERMOTORS`). The restore-mode password is passed in at run time, never stored in the repo.
+
+**Verified after the reboot:**
+```
+Host:     WM-DC01
+Domain:   wengermotors.local
+DC:       WM-DC01.wengermotors.local
+Services: NTDS Running · DNS Running · KDC Running · Netlogon Running
+```
+The promotion printed two expected warnings for an isolated lab: no DNS delegation from a parent zone (there isn't one), and the NAT adapter still uses DHCP.
+
+**Snapshot:** `dc-base` (before promotion, taken powered off).

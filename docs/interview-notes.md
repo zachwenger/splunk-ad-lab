@@ -79,3 +79,16 @@ One card per thing I built. Each card is how I'd explain it to an interviewer in
 - *What's an index?* A separate storage bucket. You split by source so you can set retention and permissions per source.
 
 **Cloud / AI link:** running a workload under its own locked-down identity is the core of cloud IAM, like an EC2 instance role or a Lambda execution role. The AI agent later gets the same treatment: its own non-interactive identity and its own audit index it can't touch.
+
+---
+
+## The domain controller (Phase 1, Step 4)
+
+**Say it:** "I built the domain controller from scripts instead of clicking through Server Manager. One script set the static IP and DNS, matching the network adapters by MAC address so there's no guessing. The second installed Active Directory and promoted the server into a new forest, wengermotors.local. Then I checked that the directory, DNS, Kerberos, and Netlogon services were all running."
+
+**Expect:**
+- *Why does a DC point DNS at itself?* Active Directory runs on DNS. Clients find the DC through DNS records the DC itself hosts.
+- *What's Kerberos/KDC?* The ticket system Windows uses for logins. Attacks like Kerberoasting abuse it, which is why it's a detection target later.
+- *Why is the DC the crown jewel?* It holds every account in the company. Whoever controls it controls the domain.
+
+**Cloud / AI link:** AD is the on-prem identity provider. In the cloud the same role is Entra ID or AWS IAM Identity Center. Identity is the control plane for everything, including AI agents, which need their own identities issued and governed the same way.
