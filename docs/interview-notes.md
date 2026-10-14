@@ -65,3 +65,17 @@ One card per thing I built. Each card is how I'd explain it to an interviewer in
 - *Why separate indexes?* Retention, performance, and access control. A role can read `sysmon` without reading everything.
 
 **Cloud / AI link:** this is IAM thinking. The planned AI agent gets its own read-only identity scoped to specific indexes, and its tool calls land in an index it can't read or change. An agent is just a non-human identity that can take actions, so it gets the same treatment as any service account. Doc: [`architecture/access-model.md`](../architecture/access-model.md)
+
+---
+
+## Splunk install (Phase 1, Step 3)
+
+**Say it:** "I installed Splunk Enterprise on Linux and ran it as a dedicated service account, not root. I locked that account so it can't log in, and set Splunk up as a systemd service. Instead of clicking through settings, I put the indexes and the receiving port in a small Splunk app in Git, so the SIEM config is version-controlled like the detections."
+
+**Expect:**
+- *Why not run Splunk as root?* A SIEM takes in data from everywhere. If a bug gets exploited, running as an unprivileged account limits the damage.
+- *What's port 9997?* The standard port Universal Forwarders use to send logs to Splunk.
+- *Why put config in an app?* Splunk apps are the normal way to package config. It's repeatable, reviewable, and survives a rebuild.
+- *What's an index?* A separate storage bucket. You split by source so you can set retention and permissions per source.
+
+**Cloud / AI link:** running a workload under its own locked-down identity is the core of cloud IAM, like an EC2 instance role or a Lambda execution role. The AI agent later gets the same treatment: its own non-interactive identity and its own audit index it can't touch.

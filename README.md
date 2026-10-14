@@ -57,6 +57,7 @@ Isolated internal network (`WengerLAN`, 10.10.10.0/24), static IPs, nothing expo
 detections/sigma/     Sigma rules — the source of truth
 detections/splunk/    compiled SPL (generated from Sigma)
 detections/schema.json  required fields every rule must have
+configs/              Splunk config as code (wm_siem_base app: indexes + receiving)
 scripts/              detection-as-code tooling + lab/ (VM build + air-gap switch)
 evidence/             the 5-part proof chain per detection (Phase 2)
 attacks/              what DarkAxle ran, MITRE-mapped (Phase 2)

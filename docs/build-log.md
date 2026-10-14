@@ -70,3 +70,35 @@ HM: Using AMD-V implementation 2.0
 ![IP check over SSH](../evidence/screenshots/P1-02-siem-ip-check.png)
 
 **Snag — PC slept mid-snapshot:** the first snapshot was taken live (VM running), and the host PC went to sleep partway through. `VBox.log` showed `Pausing VM execution, reason 'HostSuspend'`, then `SSM: Giving up: Too many passes!`. That left the VM wedged: VirtualBox's manager reported "Running" while the VM engine was actually suspended, so pause, resume, and snapshot all failed with `VERR_VM_INVALID_VM_STATE`. Fixed by forcing the VM off, booting it to confirm it was healthy (SSH back in 15 s), shutting it down cleanly, and taking the snapshot **while powered off**. Lesson: snapshot lab VMs powered off, and don't let the host sleep while the lab is running.
+
+### Step 3 — Splunk Enterprise on WM-SIEM (2026-10-13)
+
+**What:** installed Splunk Enterprise 10.6 from the `.deb`, then configured it **as code**: indexes and the receiving port live in a small Splunk app in this repo ([`configs/splunk/apps/wm_siem_base`](../configs/splunk/apps/wm_siem_base)), not clicked together in the UI.
+
+| Setting | Value | Why |
+|---|---|---|
+| Runs as | `splunk` service account, not root | If Splunk is ever compromised, the attacker gets one unprivileged account, not the server |
+| `splunk` account | password locked, shell `/usr/sbin/nologin` | Matches the [access model](../architecture/access-model.md): service accounts can't log in interactively |
+| Startup | systemd unit `Splunkd`, enabled on boot | Comes back on its own after a reboot |
+| Indexes | `wineventlog`, `sysmon` (90-day retention, 10 GB cap each) | One index per source, so retention and access can be split per source. `ai_agent` stays reserved, not created |
+| Receiving | `splunktcp://9997` | Where the Universal Forwarders on DC01 and WS01 will send logs |
+| Splunk Web | `127.0.0.1:8000` on the host, through the localhost-only NAT forward | Not reachable from anything else on my network |
+
+**Verified on the box:**
+```
+== splunkd runs as:        splunk
+== listening:              0.0.0.0:8000  0.0.0.0:8089  0.0.0.0:9997
+== splunk account:         L (locked)  /usr/sbin/nologin
+== indexes on disk:        sysmon  wineventlog
+== systemd:                active, enabled
+```
+
+![Splunk first login](../evidence/screenshots/P1-03-splunk-first-login.png)
+
+The two lab indexes, created by the `wm_siem_base` app (see the App column) with the 10 GB cap from `indexes.conf`:
+
+![Splunk indexes](../evidence/screenshots/P1-03-splunk-indexes.png)
+
+**Snapshot:** `splunk-installed` (taken powered off). After the reboot, Splunk Web came back on its own in about 100 seconds, which confirms the systemd boot-start works.
+
+**Snag:** the first web login failed. Turned out to be a typo in the admin password at the setup prompt (hidden input), not a broken install. Recovery plan was ready (`user-seed.conf`, Splunk's official way to reset the first admin) but wasn't needed.
