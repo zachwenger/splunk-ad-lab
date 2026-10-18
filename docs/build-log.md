@@ -119,3 +119,14 @@ Services: NTDS Running · DNS Running · KDC Running · Netlogon Running
 The promotion printed two expected warnings for an isolated lab: no DNS delegation from a parent zone (there isn't one), and the NAT adapter still uses DHCP.
 
 **Snapshot:** `dc-base` (before promotion, taken powered off).
+
+### Step 5a — Wenger Motors org in Active Directory (2026-10-17)
+
+**What:** [`03-New-WengerOrg.ps1`](../scripts/lab/dc01/03-New-WengerOrg.ps1), run into DC01 from the host, built the company:
+- **OUs:** `WengerMotors` → Executive, Engineering, Sales, IT, Contractors, ServiceAccounts, Workstations
+- **Groups:** `GG-Executive`, `GG-Engineering`, `GG-Sales`, `GG-IT`, `GG-Helpdesk`, `GG-Contractors`. Access is granted to groups, never to individuals.
+- **9 employees** with titles and departments (CEO, CFO, chief engineer, senior engineer, IT admin, sales rep, helpdesk, security intern, external contractor)
+- **2 service accounts** (`svc-backup`, `svc-deploy`) in their own OU, flagged non-interactive by design
+- Safe to re-run. The password is passed in at run time, not stored in the repo.
+
+![Wenger Motors OUs in AD](../evidence/screenshots/P1-05-aduc-wengermotors.png)
