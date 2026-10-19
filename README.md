@@ -4,7 +4,7 @@
 
 A Windows Active Directory environment I built to attack, watch in Splunk, and write detections for — run as **detection-as-code**. Every detection is a version-controlled Sigma rule that a CI pipeline lints, validates, and compiles to Splunk SPL automatically. Everything runs locally in VirtualBox. No cloud, no cost.
 
-> **Status: Phase 1 in progress** — detection-as-code pipeline is live and green (Phase 0). The lab VMs are being built from code now. Follow along in the [build log](docs/build-log.md). This README fills in as each phase ships.
+> **Status: Phase 1 log pipeline working.** Domain controller, workstation, and Splunk are built from scripts, and a real domain login on the workstation shows up in Splunk with Sysmon telemetry alongside it. Phase 0's detection-as-code pipeline is green. Wrapping up the DC's telemetry and audit policy next. Follow along in the [build log](docs/build-log.md).
 
 ---
 

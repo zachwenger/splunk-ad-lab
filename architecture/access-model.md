@@ -20,8 +20,8 @@ The same rule applies to the AI agent planned for a later phase. That agent is j
 | `splunk` | Service (OS) | WM-SIEM | Run the Splunk daemon, own `/opt/splunk` | Log in (password locked, shell `/usr/sbin/nologin`), use sudo, touch anything outside Splunk | Built (Step 3) |
 | Splunk `Administrator` | Human admin (app) | Splunk Web | Configure Splunk | Be reached from off the host (Splunk Web only through the localhost forward) | Built (Step 3) |
 | Lab automation key (`wm_lab_ed25519`) | SSH key (ed25519) | Host PC only → WM-SIEM as `zachw` | Script build and config steps over SSH; host key verified against `known_hosts` before connecting | Leave the host PC (it's never copied into the repo or the VMs) | Built (Step 3) |
-| Universal Forwarder | Service | DC01, WS01 | Read local event logs, send to `10.10.10.30:9997` | Query Splunk or change anything in it | Step 6 |
-| `svc-backup`, `svc-deploy` | Service (AD) | wengermotors.local | Their one job (defined in Step 5) | Interactive logon (denied by GPO) | Step 5 |
+| Universal Forwarder | Service, virtual account `NT SERVICE\SplunkForwarder` | WS01 (DC01 next) | Read local event logs (member of **Event Log Readers**, read-only), send to `10.10.10.30:9997`. Its local admin has a random password nobody holds | Run as SYSTEM, query Splunk, or change anything in it | Built on WS01 (Step 6b) |
+| `svc-backup`, `svc-deploy` | Service (AD) | wengermotors.local, `OU=ServiceAccounts` | Their one job | Interactive logon (to be denied by GPO, pending) | Accounts built (Step 5a), GPO pending |
 | `svc-ai-agent` (planned) | Service, non-human AI agent | Splunk role + its own host account | Run **read-only** searches on an allowed list of indexes, through its own Splunk role and token | Write, delete, change config, read indexes outside its list, see any other secrets | Later phase, after Phase 2 |
 
 ## Indexes
