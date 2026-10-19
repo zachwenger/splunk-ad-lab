@@ -145,3 +145,37 @@ WM-WS01   CN=WM-WS01,OU=Workstations,OU=WengerMotors,DC=wengermotors,DC=local
 1. **UAC blocked the automation.** Running the script into the VM as the local admin `wmuser` failed with "Access is denied." Windows strips admin rights from remote-style logons by *local* accounts (UAC remote restrictions). I didn't turn that protection off. I ran the one admin step myself in an elevated PowerShell, and used a **domain** admin account for everything after the join. Domain accounts aren't filtered the same way.
 2. **Ping was the wrong health check.** `Test-Connection` to the DC failed with "Generic failure" right after the IP changed, and the DC's firewall drops ICMP anyway. Replaced it with what a join actually needs: DNS resolution of the domain plus TCP 389 (LDAP), retried for up to 60 seconds.
 3. **Join + rename in one call half-failed.** `Add-Computer -NewName` joined the domain, but the rename failed with "The directory service is busy." Fixed by rebooting and renaming separately as the domain admin. The script now renames first and joins on a second pass, so a rebuild avoids this.
+
+### Step 6b — Sysmon + Universal Forwarder on WM-WS01 (2026-10-19)
+
+**What:** [`windows/Install-WengerTelemetry.ps1`](../scripts/lab/windows/Install-WengerTelemetry.ps1) installs Sysmon (SwiftOnSecurity config) and the Splunk Universal Forwarder, then deploys two forwarder apps from this repo:
+- [`wm_windows_inputs`](../configs/splunk/forwarder/apps/wm_windows_inputs/local/inputs.conf): Security, System, Application, PowerShell/Operational → `wineventlog`. Sysmon/Operational (as XML) → `sysmon`. The noisy Windows Filtering Platform events (5156-5158) are dropped.
+- [`wm_forwarder_outputs`](../configs/splunk/forwarder/apps/wm_forwarder_outputs/local/outputs.conf): send everything to `10.10.10.30:9997`.
+
+**Supply chain check before installing:** verified the Authenticode signatures on the host first. `Sysmon64.exe` is signed by Microsoft Windows Publisher, and the forwarder `.msi` by Splunk LLC, both `Valid`. The Sysmon config is plain XML, so its SHA-256 got recorded instead.
+
+**Least privilege:** the forwarder runs as the virtual account `NT SERVICE\SplunkForwarder`, not LocalSystem, and its own local admin gets a random password (`GENRANDOMPASSWORD=1`) that nobody knows or stores.
+
+**Snag, access denied on Sysmon:** Windows logs flowed right away, but the `sysmon` index stayed empty. The forwarder's `splunkd.log` said:
+```
+unable to subscribe to Windows Event Log channel 'Microsoft-Windows-Sysmon/Operational': errorCode=5
+```
+Error 5 = access denied. The Sysmon channel's ACL only allows SYSTEM, Administrators, and **Event Log Readers** (`S-1-5-32-573`). The fix that keeps least privilege: add `NT SERVICE\SplunkForwarder` to Event Log Readers (read-only log access) instead of running the forwarder as SYSTEM. After a restart the `sysmon` index went from 16 KB to 348 KB.
+
+**Verified on WM-SIEM:** one forwarder connection established from `10.10.10.20` on 9997, and both indexes growing.
+
+### Step 7 — Proof: a domain login shows up in Splunk (2026-10-19) ✅ Phase 1 goal
+
+Logged into WM-WS01 as the domain user `WENGERMOTORS\intern.summer`, then searched:
+```
+index=wineventlog host=WM-WS01 EventCode=4624 Account_Name=intern.summer
+| table _time host Account_Name Logon_Type Source_Network_Address
+```
+One event: `intern.summer` on `WM-WS01`, **Logon_Type 2** (interactive, at the keyboard). `Account_Name` shows two values because 4624 records both the account that *requested* the logon (the machine, `WM-WS01$`) and the account that *logged on* (`intern.summer`).
+
+![First domain logon in Splunk](../evidence/screenshots/P1-07-first-logon-in-splunk.png)
+
+**Still open before calling Phase 1 fully complete:**
+- Forwarder + Sysmon on **WM-DC01** (a DC has no local Event Log Readers group, so its least-privilege setup is different)
+- Advanced audit policy GPO (Step 5b)
+- Splunk Add-ons for Windows + Sysmon on WM-SIEM, for clean field parsing of the XML Sysmon events

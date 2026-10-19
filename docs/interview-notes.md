@@ -105,3 +105,17 @@ One card per thing I built. Each card is how I'd explain it to an interviewer in
 - *Why put computers in an OU?* Group Policy targets OUs. Workstations and servers need different settings.
 
 **Cloud / AI link:** this is joining a machine to a central identity system, like enrolling a device in Entra ID or Intune. Device identity is part of Zero Trust: you check *what* is connecting, not just *who*.
+
+---
+
+## Getting logs into Splunk (Phase 1, Steps 6b + 7)
+
+**Say it:** "I installed Sysmon and the Splunk Universal Forwarder on the workstation. I checked the installers' digital signatures before running them, kept the forwarder on a low-privilege virtual service account, and deployed what it collects as a config app from Git. Sysmon logs didn't arrive at first. The forwarder's own log showed access denied on the Sysmon channel, so instead of running it as SYSTEM I gave it read-only log access through Event Log Readers. Then I logged in as a domain user and found that exact 4624 event in Splunk."
+
+**Expect:**
+- *What does Sysmon add?* Process creation with full command lines and hashes, network connections, file creation, registry changes. Way more detail than the default Windows logs.
+- *What's event 4624? Logon types?* Successful logon. Type 2 = interactive, 3 = network (like a file share), 10 = Remote Desktop. Type changes are a big part of hunting lateral movement.
+- *Why check signatures?* Supply chain. A tampered security agent is the worst thing you could install, because it runs with deep access everywhere.
+- *How did you troubleshoot the missing data?* Checked the receiving side first (connections + index size), then the sending side's log, found error 5, read the channel ACL, and fixed it with the narrowest permission.
+
+**Cloud / AI link:** this is the same "collect, ship, least privilege" pattern as the CloudWatch agent or a cloud SIEM connector, each running under a scoped role. For an AI agent it maps to logging every tool call to a place the agent can write to but can't read back or change.
