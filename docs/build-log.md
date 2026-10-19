@@ -130,3 +130,18 @@ The promotion printed two expected warnings for an isolated lab: no DNS delegati
 - Safe to re-run. The password is passed in at run time, not stored in the repo.
 
 ![Wenger Motors OUs in AD](../evidence/screenshots/P1-05-aduc-wengermotors.png)
+
+### Step 6a — WM-WS01 joins the domain (2026-10-19)
+
+**What:** [`ws01/01-Join-WengerDomain.ps1`](../scripts/lab/ws01/01-Join-WengerDomain.ps1) confirms the edition can join a domain (Windows 10 **Pro**), matches adapters by MAC (`WengerLAN` / `Internet-NAT`), sets static `10.10.10.20` with DNS pointed at the DC, checks the DC actually answers DNS and LDAP (389), then joins `wengermotors.local` with the computer account placed straight into `OU=Workstations,OU=WengerMotors`.
+
+**Verified from the DC:**
+```
+WM-DC01   CN=WM-DC01,OU=Domain Controllers,DC=wengermotors,DC=local
+WM-WS01   CN=WM-WS01,OU=Workstations,OU=WengerMotors,DC=wengermotors,DC=local
+```
+
+**Snags (three, all fixed):**
+1. **UAC blocked the automation.** Running the script into the VM as the local admin `wmuser` failed with "Access is denied." Windows strips admin rights from remote-style logons by *local* accounts (UAC remote restrictions). I didn't turn that protection off. I ran the one admin step myself in an elevated PowerShell, and used a **domain** admin account for everything after the join. Domain accounts aren't filtered the same way.
+2. **Ping was the wrong health check.** `Test-Connection` to the DC failed with "Generic failure" right after the IP changed, and the DC's firewall drops ICMP anyway. Replaced it with what a join actually needs: DNS resolution of the domain plus TCP 389 (LDAP), retried for up to 60 seconds.
+3. **Join + rename in one call half-failed.** `Add-Computer -NewName` joined the domain, but the rename failed with "The directory service is busy." Fixed by rebooting and renaming separately as the domain admin. The script now renames first and joins on a second pass, so a rebuild avoids this.

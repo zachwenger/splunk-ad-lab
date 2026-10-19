@@ -92,3 +92,16 @@ One card per thing I built. Each card is how I'd explain it to an interviewer in
 - *Why is the DC the crown jewel?* It holds every account in the company. Whoever controls it controls the domain.
 
 **Cloud / AI link:** AD is the on-prem identity provider. In the cloud the same role is Entra ID or AWS IAM Identity Center. Identity is the control plane for everything, including AI agents, which need their own identities issued and governed the same way.
+
+---
+
+## Joining the workstation (Phase 1, Step 6)
+
+**Say it:** "I joined the workstation to the domain with a script that checks the Windows edition, sets a static IP with the DC as DNS, and verifies the DC answers DNS and LDAP before trying the join. The computer account lands directly in the Workstations OU, so the right policies apply from the first boot."
+
+**Expect:**
+- *Why check LDAP instead of ping?* A domain join talks to the DC over DNS and LDAP. Ping proves nothing about those, and servers often block it.
+- *What's UAC remote restriction?* Windows strips admin rights from network-type logons by local accounts, so a stolen local admin password can't be used remotely at full power. Pass-the-hash attacks with local accounts are a big reason it exists.
+- *Why put computers in an OU?* Group Policy targets OUs. Workstations and servers need different settings.
+
+**Cloud / AI link:** this is joining a machine to a central identity system, like enrolling a device in Entra ID or Intune. Device identity is part of Zero Trust: you check *what* is connecting, not just *who*.
