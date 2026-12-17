@@ -131,3 +131,9 @@ One card per thing I built. Each card is how I'd explain it to an interviewer in
 **Expected questions:** Why not just add it to Event Log Readers? What could an attacker do if the forwarder ran as SYSTEM on a DC? How do you verify the permissions are enough?
 **Cloud / AI link:** same idea as giving a cloud log agent an IAM role scoped to read-only on specific log groups; and one scoped identity per AI agent.
 **Quiz:** Why can't a virtual service account go into a domain group?
+
+## Card: audit policy as code
+**Say it (30s):** "Windows doesn't log most security events by default, so I built the audit policy as a GPO from a script: logons, lockouts, account and group changes, Kerberos, and process creation with the command line, plus PowerShell script block logging. I verified it end to end by running a marker command on a workstation and finding the 4688 event with its command line in Splunk. When it first didn't apply I traced it to a missing GPO link using auditpol, not guessing."
+**Expected questions:** Why advanced audit policy over basic? Why log command lines? What's 4104 and why does it beat looking for `-enc`? What does SCENoApplyLegacyAuditPolicy do?
+**Cloud / AI link:** same as turning on CloudTrail data events and agent tool-call logging: you can only detect what you chose to record.
+**Quiz:** Which event ID shows a new process, and what extra field did the GPO add to it?
