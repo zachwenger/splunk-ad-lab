@@ -42,10 +42,18 @@ jobs:
           mkdir -p build/splunk
           for f in detections/sigma/*.yml; do
             name=$(basename "$f" .yml)
-            echo "converting $name"
-            sigma convert -t splunk -p sysmon "$f" > "build/splunk/${name}.spl"
+            # pick the pipeline by the rule's own logsource category, since a
+            # sysmon pipeline can't resolve fields from a windows/security rule
+            category=$(python -c "import yaml,sys; print(yaml.safe_load(open(sys.argv[1]))['logsource'].get('category',''))" "$f")
+            if [ "$category" = "authentication" ]; then
+              pipeline=splunk_windows
+            else
+              pipeline=sysmon
+            fi
+            echo "converting $name (pipeline: $pipeline)"
+            sigma convert -t splunk -p "$pipeline" "$f" > "build/splunk/${name}.spl"
           done
-          echo "---- generated SPL ----"
+          echo "---- generated SPL (base searches; detections/splunk/*.spl in the repo may add aggregation by hand) ----"
           cat build/splunk/*.spl
 
       - name: Upload compiled SPL

@@ -137,3 +137,9 @@ One card per thing I built. Each card is how I'd explain it to an interviewer in
 **Expected questions:** Why advanced audit policy over basic? Why log command lines? What's 4104 and why does it beat looking for `-enc`? What does SCENoApplyLegacyAuditPolicy do?
 **Cloud / AI link:** same as turning on CloudTrail data events and agent tool-call logging: you can only detect what you chose to record.
 **Quiz:** Which event ID shows a new process, and what extra field did the GPO add to it?
+
+## Card: password spray detection (T1110.003)
+**Say it (30s):** "I ran a password spray from an isolated attacker VM against the domain controller using real usernames pulled from AD, one guessed password against all 11 accounts. It showed up in Splunk as 11 failed NTLM logons from one source in under 30 seconds. I wrote a Sigma rule for the event shape, then layered a distinct-account threshold on top in the actual Splunk search, since Sigma's old syntax for that kind of aggregation is deprecated now — that's a Sigma Correlation rule's job, or in my case, the SIEM-side stats wrapper."
+**Expected questions:** Why is spray different from brute force? Why can't Sigma alone express 'many accounts in N minutes'? What would you actually do when this fires?
+**Cloud / AI link:** same shape as detecting credential stuffing against a cloud IdP, or one API key trying many agent tool-scopes in a row.
+**Quiz:** why does a password spray avoid tripping an account lockout policy that a brute force would hit?

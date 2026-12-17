@@ -4,7 +4,7 @@
 
 A Windows Active Directory environment I built to attack, watch in Splunk, and write detections for — run as **detection-as-code**. Every detection is a version-controlled Sigma rule that a CI pipeline lints, validates, and compiles to Splunk SPL automatically. Everything runs locally in VirtualBox. No cloud, no cost.
 
-> **Status: Phase 1 is done, Phase 2 (the first 5 detections) is next.** The whole lab is built from scripts: a domain controller, a domain-joined workstation, and Splunk on Ubuntu. Both Windows boxes send their Security, Sysmon and PowerShell logs to Splunk, and I turned on a proper audit policy so the logs are actually worth searching. Phase 0's detection-as-code pipeline is green. Follow along in the [build log](docs/build-log.md).
+> **Status: Phase 1 done. Phase 2 in progress — detection 1 of 5 shipped with full evidence.** The lab is built from scripts: a domain controller, a domain-joined workstation, an isolated Kali attack box, and Splunk on Ubuntu. I ran a real password spray from Kali against the domain controller, caught it in Splunk, and wrote the Sigma rule and alert for it. Four detections left before this repo goes public. Follow along in the [build log](docs/build-log.md).
 
 ---
 
@@ -34,6 +34,23 @@ Most AD + Splunk home labs stop at "I installed the tools and ran a brute force.
 Things that broke along the way are in the [build log](docs/build-log.md): VirtualBox falling back to a slow mode because Hyper-V grabbed the CPU feature, the forwarder being blocked from reading Sysmon logs, my audit GPO building fine but never getting linked, and Splunk's 60 day trial running out while I was away. I left them in on purpose.
 
 **Honest limits right now:** Splunk is on its Free license until my developer license comes through, so no scheduled alerts yet (that's what Phase 2 needs). There are no finished detections with full evidence yet. One Sigma rule (encoded PowerShell) exists, and it still needs its attack run and proof.
+
+## Phase 2 — attacks + detections (1 of 5 shipped)
+
+| # | Detection | MITRE | Status |
+|---|---|---|---|
+| 1 | [Password spray against AD](evidence/password_spray_smb/disposition.md) | T1110.003 | ✅ shipped, full evidence |
+| 2 | Brute force + lockout | T1110.001 | planned |
+| 3 | Encoded PowerShell | T1059.001 | rule written, evidence pending |
+| 4 | New admin / priv group change | T1098 / T1136 | planned |
+| 5 | Disabled/stale account logon | T1078 | planned |
+
+Detection #1, start to finish: I pulled the real Wenger Motors usernames out of AD, ran a password
+spray from an isolated Kali box against the domain controller with [NetExec](attacks/phase2/01-password-spray.md),
+watched all 11 attempts land in Splunk as failed NTLM logons from one source, wrote the matching
+[Sigma rule](detections/sigma/password_spray_smb.yml), turned it into a real Splunk alert
+([SPL](detections/splunk/password_spray_smb.spl)), and wrote up the [disposition](evidence/password_spray_smb/disposition.md) like
+I'd hand it to a SOC lead — including a data quirk I found and didn't hide.
 
 ## How the pipeline works
 

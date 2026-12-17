@@ -1,0 +1,1 @@
+Get-ADUser -Filter {Enabled -eq $true} -Properties Department | Where-Object { $_.SamAccountName -notin @('Administrator','Guest','krbtgt','DefaultAccount','WDAGUtilityAccount') } | Select-Object -ExpandProperty SamAccountName
