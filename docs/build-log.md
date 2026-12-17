@@ -197,3 +197,9 @@ One event: `intern.summer` on `WM-WS01`, **Logon_Type 2** (interactive, at the k
 **How:** advanced audit settings aren't registry values. They live in `audit.csv` in the GPO's SYSVOL folder, so the script writes that file, sets `SCENoApplyLegacyAuditPolicy=1` in `GptTmpl.inf`, then sets the GPO's extension GUIDs + version in AD so clients actually pick it up.
 **What broke:** first run built the GPO but never linked it (a `-not (...) | Where` precedence bug in the link check), so nothing applied. Spotted because `auditpol` still showed "Process Creation: No Auditing". Fixed the condition, re-ran, `auditpol` then showed Success + Failure everywhere.
 **Proof:** ran `cmd /c echo wm-audit-marker-5b` on WS01, found it in Splunk as `EventCode=4688` with the full command line and parent process (`index=wineventlog EventCode=4688`). That's the field the encoded-PowerShell detection needs.
+
+## Phase 1 closed (2026-12-17)
+Clean shutdown of all three VMs from inside (Windows `shutdown /s`, Splunk stopped before `shutdown -h`), then **offline snapshots named `phase1-complete`** on WM-DC01, WM-WS01 and WM-SIEM. Offline on purpose: live snapshots failed before on WM-SIEM and a clean power-off is the reliable way.
+State captured: AD domain + 14 accounts, Splunk 10.6 (Free license), Sysmon + forwarder on both Windows boxes, audit GPO, 4688 with command line proven in Splunk.
+**Deliberately skipped:** the Splunk Add-ons for Windows and Sysmon. Fields like `Process_Command_Line` already extract fine without them, and they need a Splunkbase login. Revisit if Phase 2 searches need CIM field names.
+**Waiting on:** Splunk Developer license (requested 2026-12-17, 3-5 business days). Needed for scheduled alerts.

@@ -4,7 +4,7 @@
 
 A Windows Active Directory environment I built to attack, watch in Splunk, and write detections for — run as **detection-as-code**. Every detection is a version-controlled Sigma rule that a CI pipeline lints, validates, and compiles to Splunk SPL automatically. Everything runs locally in VirtualBox. No cloud, no cost.
 
-> **Status: Phase 1 log pipeline working.** Domain controller, workstation, and Splunk are built from scripts, and a real domain login on the workstation shows up in Splunk with Sysmon telemetry alongside it. Phase 0's detection-as-code pipeline is green. Wrapping up the DC's telemetry and audit policy next. Follow along in the [build log](docs/build-log.md).
+> **Status: Phase 1 is done, Phase 2 (the first 5 detections) is next.** The whole lab is built from scripts: a domain controller, a domain-joined workstation, and Splunk on Ubuntu. Both Windows boxes send their Security, Sysmon and PowerShell logs to Splunk, and I turned on a proper audit policy so the logs are actually worth searching. Phase 0's detection-as-code pipeline is green. Follow along in the [build log](docs/build-log.md).
 
 ---
 
@@ -22,6 +22,18 @@ Most AD + Splunk home labs stop at "I installed the tools and ran a brute force.
 4. **Coverage map** — a [MITRE ATT&CK Navigator layer](coverage/navigator-layer.json) showing exactly what's detected and what isn't.
 5. **Identity-first / Zero Trust** — detections lead with credential and identity attacks, mapped to NIST 800-207, with NIST 800-61 incident-response playbooks. *(Phase 2+)*
 6. **Reads like incident reports**, not a tutorial.
+
+## What I've built so far (Phase 1)
+
+- **Domain controller** (`WM-DC01`, Server 2022) running a `wengermotors.local` domain with OUs by department, 12 employee accounts, groups, and a couple of service accounts. All made by script, so I can rebuild it.
+- **Workstation** (`WM-WS01`, Windows 10 Pro) joined to that domain. When a domain user logs in on it, the event lands in Splunk. That was my Phase 1 goal.
+- **Splunk** on a headless Ubuntu VM. It runs as its own `splunk` user, not root. Indexes and the receiving port are config files in this repo, not clicks in the UI.
+- **Sysmon + Splunk forwarder** on both Windows boxes. The forwarder runs as a low-privilege service account, not SYSTEM. On the domain controller I had to fix that by hand, because the installer defaults to SYSTEM there.
+- **Audit policy as a GPO**, written as a script ([`04-New-WengerAuditPolicy.ps1`](scripts/lab/dc01/04-New-WengerAuditPolicy.ps1)). It turns on logon, lockout, account and group changes, Kerberos and process creation with the command line, plus PowerShell script block logging. Windows doesn't log most of that by default. I checked it worked by running a harmless marker command on the workstation and finding it in Splunk as a 4688 event with its full command line.
+
+Things that broke along the way are in the [build log](docs/build-log.md): VirtualBox falling back to a slow mode because Hyper-V grabbed the CPU feature, the forwarder being blocked from reading Sysmon logs, my audit GPO building fine but never getting linked, and Splunk's 60 day trial running out while I was away. I left them in on purpose.
+
+**Honest limits right now:** Splunk is on its Free license until my developer license comes through, so no scheduled alerts yet (that's what Phase 2 needs). There are no finished detections with full evidence yet. One Sigma rule (encoded PowerShell) exists, and it still needs its attack run and proof.
 
 ## How the pipeline works
 
@@ -47,7 +59,7 @@ sigma convert -t splunk -p sysmon detections/sigma/powershell_encoded_command.ym
 | `WM-DC01` | Windows Server 2022 | Domain Controller, AD DS, DNS |
 | `WM-WS01` | Windows 10/11 | Domain-joined workstation (victim) |
 | `WM-SIEM` | Ubuntu Server | Splunk Enterprise |
-| `WM-KALI` | Kali Linux | Attacker (only on during network attacks) |
+| `WM-KALI` | Kali Linux | Attacker (only on during network attacks). Not on the lab network yet, that's Phase 2 |
 
 Isolated internal network (`WengerLAN`, 10.10.10.0/24), static IPs, nothing exposed to the internet. Every VM is created by a script ([`New-WengerLab.ps1`](scripts/lab/New-WengerLab.ps1)), not by hand, and an air-gap switch ([`Set-LabInternet.ps1`](scripts/lab/Set-LabInternet.ps1)) cuts all internet access before attacks run. Full design: [`architecture/network-design.md`](architecture/network-design.md).
 
