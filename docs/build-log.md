@@ -185,3 +185,9 @@ One event: `intern.summer` on `WM-WS01`, **Logon_Type 2** (interactive, at the k
 **What broke:** (1) `wm_ssh.py` refused to connect, WM-SIEM's SSH host key had changed. Reset the known_hosts entries after confirming only that VM was running behind the port forward. (2) Expired license blocks ALL searching, not just alerts ("litsearch" error) until you move to Free or load a new license.
 **Fix:** `splunk edit licenser-groups Free -is_active 1` + restart. Scripts: `scripts/lab/dc01/Check-DCHealth.ps1`, `scripts/lab/Check-ForwarderHealth.ps1`.
 **Still open:** a real license (Developer) so scheduled alerts work for Phase 2.
+
+## Phase 1 wrap-up #1: DC01 telemetry (2026-12-17)
+**What:** Sysmon (SwiftOnSecurity config) + Splunk Universal Forwarder on WM-DC01, same apps as WS01. Within minutes Splunk had DC01 Security, System, Application, PowerShell and Sysmon events.
+**Why DC is different:** a DC has no local Event Log Readers group, and a virtual service account can't join a domain group. So `Install-WengerTelemetry.ps1` now grants the forwarder's service SID read-only (0x1) on each channel's security descriptor with `wevtutil sl /ca`.
+**What broke:** the MSI installs the forwarder as **LocalSystem** on a DC (virtual accounts aren't the default there). That's far more privilege than a log shipper needs. `dc01/Set-ForwarderLeastPriv.ps1` switches it to `NT SERVICE\SplunkForwarder` and grants it its own install dir. Verified after the switch: all channels still flowing.
+**Noise to ignore:** `lookup_handler.py not found` errors in the forwarder's splunkd.log are normal on a UF.

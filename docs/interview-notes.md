@@ -125,3 +125,9 @@ One card per thing I built. Each card is how I'd explain it to an interviewer in
 **Expected questions:** What does a DC need running to work? What happens when a Splunk license expires? How do you know logs are really arriving, not just that the service is up?
 **Cloud / AI link:** same habit as checking agent/service health and ingest lag in a cloud SIEM before trusting alerts.
 **Quiz:** Why check the DC before the workstation?
+
+## Card: logging a domain controller with least privilege
+**Say it (30s):** "The DC is the highest-value box, so it needs Sysmon and Security logging. The forwarder defaulted to running as SYSTEM there, so I moved it to its own virtual service account and gave that account read-only access to just the event channels it ships, via the channel ACLs. A log shipper should be able to read logs, not own the domain controller."
+**Expected questions:** Why not just add it to Event Log Readers? What could an attacker do if the forwarder ran as SYSTEM on a DC? How do you verify the permissions are enough?
+**Cloud / AI link:** same idea as giving a cloud log agent an IAM role scoped to read-only on specific log groups; and one scoped identity per AI agent.
+**Quiz:** Why can't a virtual service account go into a domain group?

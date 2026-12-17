@@ -41,6 +41,21 @@ if (-not $isDC) {
     }
 }
 
+# DC version of the same fix. A DC has no local groups, and a virtual service account can't join a
+# domain group, so grant read on each channel directly: add an ACE for the forwarder's service SID to
+# the channel's security descriptor. 0x1 = read only. Skipped if the SID is already in there.
+if ($isDC) {
+    $sid = ((sc.exe showsid SplunkForwarder) | Select-String 'SERVICE SID:\s*(\S+)').Matches.Groups[1].Value
+    foreach ($ch in 'Security', 'System', 'Application', 'Microsoft-Windows-Sysmon/Operational',
+                    'Microsoft-Windows-PowerShell/Operational') {
+        $cur = (wevtutil gl $ch | Select-String '^channelAccess:\s*(.+)$').Matches.Groups[1].Value.Trim()
+        if ($cur -and $cur -notlike "*$sid*") {
+            wevtutil sl $ch "/ca:$cur(A;;0x1;;;$sid)"
+            "Granted read on $ch to forwarder SID."
+        }
+    }
+}
+
 # --- config as code: the two apps from the repo
 foreach ($app in 'wm_windows_inputs', 'wm_forwarder_outputs') {
     Copy-Item "$src\$app" "$uf\etc\apps\" -Recurse -Force
