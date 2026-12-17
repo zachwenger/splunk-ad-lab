@@ -119,3 +119,9 @@ One card per thing I built. Each card is how I'd explain it to an interviewer in
 - *How did you troubleshoot the missing data?* Checked the receiving side first (connections + index size), then the sending side's log, found error 5, read the channel ACL, and fixed it with the narrowest permission.
 
 **Cloud / AI link:** this is the same "collect, ship, least privilege" pattern as the CloudWatch agent or a cloud SIEM connector, each running under a scoped role. For an AI agent it maps to logging every tool call to a place the agent can write to but can't read back or change.
+
+## Card: coming back to a lab, and Splunk licensing
+**Say it (30s):** "After a long gap I health-checked the domain controller before trusting anything else: NTDS, DNS, Kerberos and Netlogon services plus dcdiag. Then I confirmed the log pipeline end to end by searching for fresh events from the workstation. Splunk's trial had expired, which blocks search entirely, so I moved to the Free license group. Free meters daily ingest and drops alerting and authentication, so for Phase 2 I'm getting a Developer license."
+**Expected questions:** What does a DC need running to work? What happens when a Splunk license expires? How do you know logs are really arriving, not just that the service is up?
+**Cloud / AI link:** same habit as checking agent/service health and ingest lag in a cloud SIEM before trusting alerts.
+**Quiz:** Why check the DC before the workstation?

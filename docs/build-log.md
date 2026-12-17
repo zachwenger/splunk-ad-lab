@@ -179,3 +179,9 @@ One event: `intern.summer` on `WM-WS01`, **Logon_Type 2** (interactive, at the k
 - Forwarder + Sysmon on **WM-DC01** (a DC has no local Event Log Readers group, so its least-privilege setup is different)
 - Advanced audit policy GPO (Step 5b)
 - Splunk Add-ons for Windows + Sysmon on WM-SIEM, for clean field parsing of the XML Sysmon events
+
+## Restart 2026-12-17: health check after 2 months idle
+**What:** Booted the lab cold. Splunk trial license had expired (60 days from 2026-10-12). Switched Splunk to the Free license group so search works again. Booted DC01 and checked NTDS, DNS, Kdc, Netlogon, W32Time (all running), `dcdiag /q` clean, 14 AD users. Booted WS01: forwarder + Sysmon running, port 9997 reachable, 193 sysmon + 516 wineventlog events searchable.
+**What broke:** (1) `wm_ssh.py` refused to connect, WM-SIEM's SSH host key had changed. Reset the known_hosts entries after confirming only that VM was running behind the port forward. (2) Expired license blocks ALL searching, not just alerts ("litsearch" error) until you move to Free or load a new license.
+**Fix:** `splunk edit licenser-groups Free -is_active 1` + restart. Scripts: `scripts/lab/dc01/Check-DCHealth.ps1`, `scripts/lab/Check-ForwarderHealth.ps1`.
+**Still open:** a real license (Developer) so scheduled alerts work for Phase 2.
