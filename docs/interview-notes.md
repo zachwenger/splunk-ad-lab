@@ -149,3 +149,9 @@ One card per thing I built. Each card is how I'd explain it to an interviewer in
 **Expected questions:** Why check policy before attacking? Why is `join` the wrong tool here but `map` isn't? What's the actual difference between this attack and the password spray?
 **Cloud / AI link:** same pattern as correlating a cloud WAF block back to the request burst that triggered it, or an agent's rate-limit event back to the tool calls that caused it.
 **Quiz:** if `join` grabbed the wrong event, what made it wrong, specifically?
+
+## Card: when a config "works" in isolation but not for real
+**Say it (30s):** "Sysmon's logs were sitting in Splunk as unparsed raw XML, so I wrote field extraction as config instead of installing a Splunkbase add-on. I tested the exact regex with `rex` first and it worked - but once deployed as real config, it still came back empty. I isolated it by testing the identical approach on a field I knew already worked, which also failed, which told me the bug wasn't in the regex at all. It turned out a custom Splunk app's config isn't globally visible by default - one line in its metadata fixed it."
+**Expected questions:** Why didn't you just install the Sysmon add-on? What's the difference between config-time and search-time field extraction? How did you know to suspect scope instead of syntax?
+**Cloud / AI link:** same debugging instinct as a Terraform module or IAM policy that validates clean but doesn't apply where you expect - check scope/visibility before touching the logic again.
+**Quiz:** why did the Security log's fields work without any add-on, but Sysmon's didn't?

@@ -4,7 +4,7 @@
 
 A Windows Active Directory environment I built to attack, watch in Splunk, and write detections for — run as **detection-as-code**. Every detection is a version-controlled Sigma rule that a CI pipeline lints, validates, and compiles to Splunk SPL automatically. Everything runs locally in VirtualBox. No cloud, no cost.
 
-> **Status: Phase 1 done. Phase 2 in progress — 2 of 5 detections shipped with full evidence.** The lab is built from scripts: a domain controller, a domain-joined workstation, an isolated Kali attack box, and Splunk on Ubuntu. I've run a password spray and a brute force against the domain controller, caught both in Splunk, and wrote Sigma rules and real alerts for both. Three detections left before this repo goes public. Follow along in the [build log](docs/build-log.md).
+> **Status: Phase 1 done. Phase 2 in progress — 3 of 5 detections shipped with full evidence.** The lab is built from scripts: a domain controller, a domain-joined workstation, an isolated Kali attack box, and Splunk on Ubuntu. I've run a password spray, a brute force, and an encoded PowerShell execution, caught all three in Splunk, and wrote Sigma rules and real alerts for each. Two detections left before this repo goes public. Follow along in the [build log](docs/build-log.md).
 
 ---
 
@@ -41,7 +41,7 @@ Things that broke along the way are in the [build log](docs/build-log.md): Virtu
 |---|---|---|---|
 | 1 | [Password spray against AD](evidence/password_spray_smb/disposition.md) | T1110.003 | ✅ shipped, full evidence |
 | 2 | [Brute force against one account, ends in lockout](evidence/brute_force_lockout/disposition.md) | T1110.001 | ✅ shipped, full evidence |
-| 3 | Encoded PowerShell | T1059.001 | rule written, evidence pending |
+| 3 | [Encoded PowerShell execution](evidence/powershell_encoded_command/disposition.md) | T1059.001 | ✅ shipped, full evidence |
 | 4 | New admin / priv group change | T1098 / T1136 | planned |
 | 5 | Disabled/stale account logon | T1078 | planned |
 
@@ -59,6 +59,13 @@ lab. The correlation search (tying a lockout back to the burst that caused it) t
 to get right: a multivalued AD field, a `join` grabbing the wrong matching row, and Splunk's time
 modifiers not evaluating arithmetic inline. All three are written up in the [disposition](evidence/brute_force_lockout/disposition.md)
 instead of hidden.
+
+Detection #3 looked like the easy one — the Sigma rule already existed from Phase 0. Running the
+attack showed otherwise: Sysmon's logs were landing in Splunk as completely unparsed raw XML, a real
+gap from skipping the Sysmon add-on in Phase 1. Fixed it with my own field extraction as config
+instead of installing the add-on, then hit a second, sneakier bug — the fix tested fine in isolation
+but didn't apply for real, because the app wasn't marked globally visible. Both bugs, and how I found
+each one, are in the [disposition](evidence/powershell_encoded_command/disposition.md).
 
 ## How the pipeline works
 

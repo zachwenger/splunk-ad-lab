@@ -1,0 +1,8 @@
+# Makes this app's config (props.conf field extractions, indexes.conf, etc.) visible globally,
+# not just when a search explicitly runs in the wm_siem_base app context. Found this the hard way
+# while building detection 3: a custom EXTRACT- only applied when I passed -app wm_siem_base to
+# the CLI explicitly. Splunk's own docs say props.conf merges globally regardless of app - but
+# that's true for config FILES in a visible/exported app, not an app Splunk treats as private by
+# default. export=system is the fix: declare this app's knowledge globally, once, as config.
+[]
+export = system

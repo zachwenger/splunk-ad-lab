@@ -7,7 +7,7 @@
     {
       "techniqueID": "T1059.001",
       "score": 1,
-      "comment": "Encoded PowerShell command execution - detections/sigma/powershell_encoded_command.yml",
+      "comment": "Encoded PowerShell command execution, evidence chain complete - detections/sigma/powershell_encoded_command.yml",
       "enabled": true
     },
     {
