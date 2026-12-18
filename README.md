@@ -1,6 +1,6 @@
 # Wenger Motors SOC Lab
 
-![detections-ci](https://github.com/zachwenger/splunk-ad-lab-priv/actions/workflows/detections-ci.yml/badge.svg)
+![detections-ci](https://github.com/zachwenger/splunk-ad-lab/actions/workflows/detections-ci.yml/badge.svg)
 
 A Windows Active Directory environment I built to attack, watch in Splunk, and write detections for — run as **detection-as-code**. Every detection is a version-controlled Sigma rule that a CI pipeline lints, validates, and compiles to Splunk SPL automatically. Everything runs locally in VirtualBox. No cloud, no cost.
 
@@ -111,7 +111,7 @@ sigma convert -t splunk -p sysmon detections/sigma/powershell_encoded_command.ym
 | `WM-DC01` | Windows Server 2022 | Domain Controller, AD DS, DNS |
 | `WM-WS01` | Windows 10/11 | Domain-joined workstation (victim) |
 | `WM-SIEM` | Ubuntu Server | Splunk Enterprise |
-| `WM-KALI` | Kali Linux | Attacker (only on during network attacks). Not on the lab network yet, that's Phase 2 |
+| `WM-KALI` | Kali Linux | Attacker, static IP on `WengerLAN`. Powered on only when running a network-based attack (saves RAM the rest of the time) |
 
 Isolated internal network (`WengerLAN`, 10.10.10.0/24), static IPs, nothing exposed to the internet. Every VM is created by a script ([`New-WengerLab.ps1`](scripts/lab/New-WengerLab.ps1)), not by hand, and an air-gap switch ([`Set-LabInternet.ps1`](scripts/lab/Set-LabInternet.ps1)) cuts all internet access before attacks run. Full design: [`architecture/network-design.md`](architecture/network-design.md).
 
@@ -143,3 +143,5 @@ Sigma + `sigma-cli`/pySigma · Splunk Enterprise · Sysmon · Atomic Red Team ·
 ---
 
 *Built by [Zach Wenger](https://github.com/zachwenger) — SOC / detection-engineering portfolio. CompTIA Security+ (SY0-701).*
+
+*How this was built: I designed the lab, ran every attack, read every log, and made the calls on what each detection should catch and why. I used Claude as a hands-on pair — running commands in the lab, writing first drafts of Sigma rules and configs that I reviewed and corrected, and catching real bugs (the Sysmon field-extraction gap, the lockout correlation search, the CI pipeline fix) that I then understood well enough to explain here myself. Every disposition and build-log entry reflects what actually happened and what I actually learned, not a polished retelling.*
