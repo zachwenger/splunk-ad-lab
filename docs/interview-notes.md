@@ -155,3 +155,9 @@ One card per thing I built. Each card is how I'd explain it to an interviewer in
 **Expected questions:** Why didn't you just install the Sysmon add-on? What's the difference between config-time and search-time field extraction? How did you know to suspect scope instead of syntax?
 **Cloud / AI link:** same debugging instinct as a Terraform module or IAM policy that validates clean but doesn't apply where you expect - check scope/visibility before touching the logic again.
 **Quiz:** why did the Security log's fields work without any add-on, but Sysmon's didn't?
+
+## Card: privilege escalation via group membership (T1098 / T1136.001)
+**Say it (30s):** "I added a low-priv service/intern account straight into Domain Admins to simulate privilege escalation after a foothold. The detection is a single-event match on the group-membership-change event, not a threshold - there's no legitimate reason that specific account lands in that group outside a ticketed change, so one hit is the whole incident. I deliberately picked an account where that's obvious, so the logic doesn't need defending."
+**Expected questions:** Why no threshold/aggregation on this one, unlike the password spray or brute force rules? What's the real-world false-positive case here? What AD event IDs matter for group membership changes (4728 global, 4732 local, 4756 universal)?
+**Cloud / AI link:** same pattern as detecting an IAM policy attach/role grant in AWS/GCP outside of IaC - a single unplanned privilege grant is itself the alert, not a volume signal.
+**Quiz:** why does this detection need the Phase 1 audit policy GPO specifically (which subcategory)?

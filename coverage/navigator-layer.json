@@ -21,6 +21,18 @@
       "score": 1,
       "comment": "Brute force against one account ending in lockout, evidence chain complete - detections/sigma/brute_force_lockout.yml",
       "enabled": true
+    },
+    {
+      "techniqueID": "T1098",
+      "score": 1,
+      "comment": "New member added to a privileged AD group, evidence chain complete - detections/sigma/new_privileged_group_member.yml",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1136.001",
+      "score": 1,
+      "comment": "New local/domain admin account creation via group membership, evidence chain complete - detections/sigma/new_privileged_group_member.yml",
+      "enabled": true
     }
   ],
   "gradient": {

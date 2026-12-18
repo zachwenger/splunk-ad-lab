@@ -233,3 +233,11 @@ State captured: AD domain + 14 accounts, Splunk 10.6 (Free license), Sysmon + fo
 **Shipped as config:** `configs/splunk/apps/wm_siem_detections/local/savedsearches.conf`, `WM-Detect-EncodedPowerShell`.
 **Evidence:** full 5-part chain in `evidence/powershell_encoded_command/`.
 **Lesson for future Sysmon-based detections (4, 5, Phase 3):** the field-extraction fix is already shipped and global, so any new Sysmon-based Sigma rule should "just work" against real data from here on - add new `EXTRACT-` lines to the same props.conf only if a rule needs a field not already covered.
+
+## Phase 2, detection 4: new privileged group member (2026-12-17)
+**What:** added `intern.summer` (a Summer Intern account) straight to Domain Admins, via `Add-ADGroupMember -Identity "Domain Admins" -Members "intern.summer"` run on DC01. Simulates privilege escalation after an earlier foothold.
+**Why this account:** picking the most obviously-wrong account for this group makes the detection's logic impossible to argue with in a writeup - there is no legitimate reason a summer intern needs Domain Admins, so a single hit is the whole incident, no threshold or burst needed.
+**Detection:** `detections/sigma/new_privileged_group_member.yml`, matches 4728 (global group) / 4732 (local group) against the privileged group names (Domain Admins, Enterprise Admins, Schema Admins, Administrators). Converts clean with `-p splunk_windows`. No infrastructure bugs this time - plain Windows Security event fields extract natively, same as detections 1 and 2, confirming the Sysmon gap from detection 3 was specific to Sysmon's XML rendering and not a lab-wide logging problem.
+**Shipped as config:** `configs/splunk/apps/wm_siem_detections/local/savedsearches.conf`, `WM-Detect-NewPrivilegedGroupMember`.
+**Evidence:** full 5-part chain in `evidence/new_privileged_group_member/`.
+**4 of 5 detections done.** One left: disabled/stale account logon (T1078), then flip the repo public.

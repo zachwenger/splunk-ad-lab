@@ -1,0 +1,33 @@
+12/17/2026 05:32:16.408 PM
+LogName=Security
+EventCode=4728
+EventType=0
+ComputerName=WM-DC01.wengermotors.local
+SourceName=Microsoft Windows security auditing.
+Type=Information
+RecordNumber=8518
+Keywords=Audit Success
+TaskCategory=Security Group Management
+OpCode=Info
+Message=A member was added to a security-enabled global group.
+
+Subject:
+	Security ID:		S-1-5-21-3270890196-1945856364-4046495012-500
+	Account Name:		Administrator
+	Account Domain:		WENGERMOTORS
+	Logon ID:		0x143CDD
+
+Member:
+	Security ID:		S-1-5-21-3270890196-1945856364-4046495012-1116
+	Account Name:		CN=Summer Intern,OU=IT,OU=WengerMotors,DC=wengermotors,DC=local
+
+Group:
+	Security ID:		S-1-5-21-3270890196-1945856364-4046495012-512
+	Group Name:		Domain Admins
+	Group Domain:		WENGERMOTORS
+
+Additional Information:
+	Privileges:		-
+[stderr] 
+WARNING: Server Certificate Hostname Validation is disabled. Please see server.conf/[sslConfig]/cliVerifyServerName for details.
+INFO: Your timerange was substituted based on your search string
