@@ -1,0 +1,1 @@
+Get-ADDefaultDomainPasswordPolicy | Select-Object LockoutThreshold,LockoutDuration,LockoutObservationWindow,MinPasswordLength

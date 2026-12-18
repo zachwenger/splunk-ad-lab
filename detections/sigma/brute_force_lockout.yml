@@ -1,0 +1,31 @@
+title: Account Lockout Following Repeated Failed Logons (brute force)
+id: 3a7c9e2d-1f58-4b6a-8c2e-7d4f6b1a9e85
+status: experimental
+description: >
+    Matches event 4740, an account getting locked out. On its own this could be
+    a user who forgot their password. It becomes a brute-force detection
+    (T1110.001) once the Splunk search confirms the lockout was preceded by a
+    burst of failed logons (4625) against that same account, from one source,
+    inside the lockout's observation window. That shape — one source, one
+    account, many passwords, ending in lockout — is the mirror image of a
+    password spray (one password, many accounts, see password_spray_smb.yml).
+    See detections/splunk/brute_force_lockout.spl for the full correlation.
+references:
+    - https://attack.mitre.org/techniques/T1110/001/
+author: Zach Wenger
+date: 2026-12-17
+tags:
+    - attack.credential_access
+    - attack.t1110.001
+logsource:
+    category: authentication
+    product: windows
+    service: security
+detection:
+    selection:
+        EventCode: 4740
+    condition: selection
+falsepositives:
+    - A user who genuinely forgot their password and mistyped it repeatedly
+    - A stale saved credential (a mapped drive, scheduled task) retrying automatically with an old password
+level: high

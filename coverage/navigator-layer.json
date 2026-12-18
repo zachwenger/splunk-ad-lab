@@ -15,6 +15,12 @@
       "score": 1,
       "comment": "Password spray against AD over SMB/NTLM, evidence chain complete - detections/sigma/password_spray_smb.yml",
       "enabled": true
+    },
+    {
+      "techniqueID": "T1110.001",
+      "score": 1,
+      "comment": "Brute force against one account ending in lockout, evidence chain complete - detections/sigma/brute_force_lockout.yml",
+      "enabled": true
     }
   ],
   "gradient": {

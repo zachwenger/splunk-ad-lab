@@ -1,0 +1,42 @@
+12/17/2026 03:16:49.580 PM
+LogName=Security
+EventCode=4740
+EventType=0
+ComputerName=WM-DC01.wengermotors.local
+SourceName=Microsoft Windows security auditing.
+Type=Information
+RecordNumber=6645
+Keywords=Audit Success
+TaskCategory=User Account Management
+OpCode=Info
+Message=A user account was locked out.
+
+Subject:
+	Security ID:		S-1-5-18
+	Account Name:		WM-DC01$
+	Account Domain:		WENGERMOTORS
+	Logon ID:		0x3E7
+
+Account That Was Locked Out:
+	Security ID:		S-1-5-21-3270890196-1945856364-4046495012-1117
+	Account Name:		contractor.acme
+
+Additional Information:
+	Caller Computer Name:
+[stderr] 
+WARNING: Server Certificate Hostname Validation is disabled. Please see server.conf/[sslConfig]/cliVerifyServerName for details.
+INFO: Your timerange was substituted based on your search string
+           _time            EventCode Logon_Type Source_Network_Address
+--------------------------- --------- ---------- ----------------------
+2026-12-17 15:16:49.632 PST      4625          3 10.10.10.66
+2026-12-17 15:16:49.615 PST      4625          3 10.10.10.66
+2026-12-17 15:16:49.598 PST      4625          3 10.10.10.66
+2026-12-17 15:16:49.582 PST      4625          3 10.10.10.66
+2026-12-17 15:16:49.580 PST      4740            
+2026-12-17 15:16:49.560 PST      4625          3 10.10.10.66
+2026-12-17 15:16:49.541 PST      4625          3 10.10.10.66
+2026-12-17 15:16:49.524 PST      4625          3 10.10.10.66
+2026-12-17 14:54:20.508 PST      4625          3 10.10.10.66
+[stderr] 
+WARNING: Server Certificate Hostname Validation is disabled. Please see server.conf/[sslConfig]/cliVerifyServerName for details.
+INFO: Your timerange was substituted based on your search string

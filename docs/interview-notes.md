@@ -143,3 +143,9 @@ One card per thing I built. Each card is how I'd explain it to an interviewer in
 **Expected questions:** Why is spray different from brute force? Why can't Sigma alone express 'many accounts in N minutes'? What would you actually do when this fires?
 **Cloud / AI link:** same shape as detecting credential stuffing against a cloud IdP, or one API key trying many agent tool-scopes in a row.
 **Quiz:** why does a password spray avoid tripping an account lockout policy that a brute force would hit?
+
+## Card: brute force + lockout correlation (T1110.001)
+**Say it (30s):** "I checked the domain's lockout policy before attacking anything and found it was off — so I turned it on as a real fix, then brute-forced one account until it locked. Correlating the lockout back to its cause took three real debugging passes: AD's lockout event has a multivalued field that holds both the caller and the victim account, a naive join picked the wrong matching event when the same account had two separate incidents, and Splunk's time modifiers don't do inline arithmetic. I fixed each by testing the actual output at every stage instead of trusting the syntax."
+**Expected questions:** Why check policy before attacking? Why is `join` the wrong tool here but `map` isn't? What's the actual difference between this attack and the password spray?
+**Cloud / AI link:** same pattern as correlating a cloud WAF block back to the request burst that triggered it, or an agent's rate-limit event back to the tool calls that caused it.
+**Quiz:** if `join` grabbed the wrong event, what made it wrong, specifically?
