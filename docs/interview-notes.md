@@ -161,3 +161,9 @@ One card per thing I built. Each card is how I'd explain it to an interviewer in
 **Expected questions:** Why no threshold/aggregation on this one, unlike the password spray or brute force rules? What's the real-world false-positive case here? What AD event IDs matter for group membership changes (4728 global, 4732 local, 4756 universal)?
 **Cloud / AI link:** same pattern as detecting an IAM policy attach/role grant in AWS/GCP outside of IaC - a single unplanned privilege grant is itself the alert, not a volume signal.
 **Quiz:** why does this detection need the Phase 1 audit policy GPO specifically (which subcategory)?
+
+## Card: when the planned attack doesn't produce a usable signal
+**Say it (30s):** "I planned to detect a disabled account attempting to log on, but running the attack showed Windows resolves the disabled state locally before any authentication event gets logged - so there was nothing for Splunk to catch. Rather than force a weak detection around that edge case, I pivoted to a stronger version of the same MITRE technique: a valid, enabled service account being used interactively, which it should never be. The credentials aren't the anomaly, the context of use is."
+**Expected questions:** Why didn't the disabled-account logon generate a 4625? What's the difference between a credential being compromised versus misused? What other accounts in a real environment would you baseline this way?
+**Cloud / AI link:** same instinct as flagging an AWS IAM access key used from a context it's never used from (a CI key suddenly used interactively) instead of only watching for failed auth.
+**Quiz:** why does a service account producing Logon_Type 2 matter even though the password is correct?

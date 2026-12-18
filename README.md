@@ -4,7 +4,7 @@
 
 A Windows Active Directory environment I built to attack, watch in Splunk, and write detections for — run as **detection-as-code**. Every detection is a version-controlled Sigma rule that a CI pipeline lints, validates, and compiles to Splunk SPL automatically. Everything runs locally in VirtualBox. No cloud, no cost.
 
-> **Status: Phase 1 done. Phase 2 in progress — 4 of 5 detections shipped with full evidence.** The lab is built from scripts: a domain controller, a domain-joined workstation, an isolated Kali attack box, and Splunk on Ubuntu. I've run a password spray, a brute force, an encoded PowerShell execution, and a privilege escalation, caught all four in Splunk, and wrote Sigma rules and real alerts for each. One detection left before this repo goes public. Follow along in the [build log](docs/build-log.md).
+> **Status: Phase 1 and Phase 2 both done — all 5 detections shipped with full evidence.** The lab is built from scripts: a domain controller, a domain-joined workstation, an isolated Kali attack box, and Splunk on Ubuntu. I ran a password spray, a brute force, an encoded PowerShell execution, a privilege escalation, and a stale-account abuse, caught all five in Splunk, and wrote Sigma rules and real alerts for each. Follow along in the [build log](docs/build-log.md).
 
 ---
 
@@ -17,8 +17,8 @@ A Windows Active Directory environment I built to attack, watch in Splunk, and w
 Most AD + Splunk home labs stop at "I installed the tools and ran a brute force." This one is built like a junior detection engineer actually did the job:
 
 1. **Detection-as-code** — Sigma rules are the source of truth. A [CI pipeline](.github/workflows/detections-ci.yml) lints every rule, checks it against a [required-fields schema](detections/schema.json), and compiles it to Splunk SPL on every push. A broken rule turns the build red.
-2. **Evidence for every detection** — each one ships the full chain: the attack run → the raw log → the rule → the alert screenshot → the analyst disposition. No claims without proof. *(lands Phase 2)*
-3. **Reproducible attacks** — Atomic Red Team, each tied to a MITRE ATT&CK technique ID. *(Phase 2)*
+2. **Evidence for every detection** — each one ships the full chain: the attack run → the raw log → the rule → the alert screenshot → the analyst disposition. No claims without proof.
+3. **Reproducible attacks** — each one scripted and tied to a MITRE ATT&CK technique ID, in [attacks/phase2](attacks/phase2).
 4. **Coverage map** — a [MITRE ATT&CK Navigator layer](coverage/navigator-layer.json) showing exactly what's detected and what isn't.
 5. **Identity-first / Zero Trust** — detections lead with credential and identity attacks, mapped to NIST 800-207, with NIST 800-61 incident-response playbooks. *(Phase 2+)*
 6. **Reads like incident reports**, not a tutorial.
@@ -35,7 +35,7 @@ Things that broke along the way are in the [build log](docs/build-log.md): Virtu
 
 **Honest limits right now:** Splunk is still on its Free license (developer license requested, pending approval), so these run as scheduled saved searches that I check manually rather than real emailed/paged alerts — the config for real alerting is already in place and will start firing the moment the license lands.
 
-## Phase 2 — attacks + detections (4 of 5 shipped)
+## Phase 2 — attacks + detections (5 of 5 shipped)
 
 | # | Detection | MITRE | Status |
 |---|---|---|---|
@@ -43,7 +43,7 @@ Things that broke along the way are in the [build log](docs/build-log.md): Virtu
 | 2 | [Brute force against one account, ends in lockout](evidence/brute_force_lockout/disposition.md) | T1110.001 | ✅ shipped, full evidence |
 | 3 | [Encoded PowerShell execution](evidence/powershell_encoded_command/disposition.md) | T1059.001 | ✅ shipped, full evidence |
 | 4 | [New privileged group member](evidence/new_privileged_group_member/disposition.md) | T1098 / T1136.001 | ✅ shipped, full evidence |
-| 5 | Disabled/stale account logon | T1078 | planned |
+| 5 | [Stale service account, interactive logon](evidence/stale_service_account_interactive_logon/disposition.md) | T1078 | ✅ shipped, full evidence |
 
 Detection #1, start to finish: I pulled the real Wenger Motors usernames out of AD, ran a password
 spray from an isolated Kali box against the domain controller with [NetExec](attacks/phase2/01-password-spray.md),
@@ -74,6 +74,18 @@ No infrastructure bugs this time either, since this is a plain Windows Security 
 a useful contrast to point at when explaining that detection 3's XML parsing gap was specific to
 Sysmon, not a problem with the lab's logging as a whole. Full writeup in the
 [disposition](evidence/new_privileged_group_member/disposition.md).
+
+Detection #5 didn't go as planned, and the pivot is the most interesting part. The original idea was
+a disabled account attempting to log on — classic offboarded-employee reuse. Running that attack
+surfaced something real: a disabled-account logon attempt, checked from the domain controller itself,
+produces the right Windows error client-side but **no Security log event at all**, and re-running it
+from a separate host still didn't produce one in the time I had to dig into why. Rather than force a
+weak detection around an edge case I couldn't fully explain yet, I pivoted to a stronger, arguably
+more realistic version of the same technique (T1078): `svc-backup`, a legitimate, enabled service
+account, producing an interactive logon it should never produce. The credentials aren't the problem —
+the context is. Full story, pivot included, in the [disposition](evidence/stale_service_account_interactive_logon/disposition.md).
+
+**All 5 Phase 2 detections are done.** Next: this repo goes public.
 
 ## How the pipeline works
 

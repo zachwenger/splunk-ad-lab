@@ -241,3 +241,12 @@ State captured: AD domain + 14 accounts, Splunk 10.6 (Free license), Sysmon + fo
 **Shipped as config:** `configs/splunk/apps/wm_siem_detections/local/savedsearches.conf`, `WM-Detect-NewPrivilegedGroupMember`.
 **Evidence:** full 5-part chain in `evidence/new_privileged_group_member/`.
 **4 of 5 detections done.** One left: disabled/stale account logon (T1078), then flip the repo public.
+
+## Phase 2, detection 5: stale service account interactive logon (2026-12-17)
+**What:** `svc-backup` (a backup-job service account) logged on interactively from WS01 - a `whoami` as that account, nothing fancier needed. T1078.
+**The pivot (the real story here):** original plan was a disabled account (`t.brooks`, simulating an offboarded employee) attempting a logon, expecting a 4625 with the disabled-account sub-status (0xC0000072). Running it from DC01 produced the right client-side Windows error ("account is currently disabled") but generated **zero** Security log events - the disabled check seems to resolve locally before any auth packet goes out. Re-ran from WS01 instead (forcing a real network round trip, same fix pattern as this session's earlier debugging) - still no event for that account. Didn't fully root-cause it in the time available, documented honestly instead of faking a result.
+**Pivoted to a stronger, more realistic T1078 expression:** a *valid, enabled* account being used somewhere it never should be, instead of a disabled one failing to authenticate. `svc-backup` producing a Logon_Type=2 (interactive) session is itself the whole signal - no threshold needed, same reasoning as detection 4.
+**Detection:** `detections/sigma/stale_service_account_interactive_logon.yml`, EventCode 4624 + Logon_Type IN (2,10) + Account_Name IN (svc-backup, svc-deploy). Converts clean with `-p splunk_windows`. Plain Security-log event, no Sysmon field-extraction issues.
+**Shipped as config:** `configs/splunk/apps/wm_siem_detections/local/savedsearches.conf`, `WM-Detect-StaleServiceAccountInteractiveLogon`.
+**Evidence:** full 5-part chain in `evidence/stale_service_account_interactive_logon/`.
+**Phase 2 done — 5 of 5 detections shipped with full evidence.** Open item for later: why the disabled-account 4625 never generated, worth a real dig in Phase 3.

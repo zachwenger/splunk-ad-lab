@@ -33,6 +33,12 @@
       "score": 1,
       "comment": "New local/domain admin account creation via group membership, evidence chain complete - detections/sigma/new_privileged_group_member.yml",
       "enabled": true
+    },
+    {
+      "techniqueID": "T1078",
+      "score": 1,
+      "comment": "Stale/service account used for an interactive logon, evidence chain complete - detections/sigma/stale_service_account_interactive_logon.yml",
+      "enabled": true
     }
   ],
   "gradient": {
